@@ -1,0 +1,39 @@
+# Local Worker secrets — copy to worker/.dev.vars (gitignored)
+# Never commit real values.
+#
+# AUTHORITATIVE for Cloudflare Worker local runtime (`npm run dev:worker` / Wrangler).
+# Wrangler injects these as env.* — the Worker reads GEMINI_API_KEY via getGeminiApiKey(env).
+# Root `.env` is NOT loaded by Wrangler; keep Gemini there only as a human convenience copy
+# if you want, but Worker verification must succeed with worker/.dev.vars alone.
+#
+# Production: npx wrangler secret put GEMINI_API_KEY
+# Never use VITE_GEMINI_API_KEY.
+
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash
+# Optional — fixes "User location is not supported" from Worker egress IPs:
+# GEMINI_API_BASE_URL=https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway>/google-ai-studio
+# CF_AIG_AUTHORIZATION=Bearer <cf_aig_token>
+FIREBASE_PROJECT_ID=storyverse-830fc
+FIREBASE_API_KEY=
+STORYVERSE_ADMIN_UID=
+ALLOWED_ORIGINS=http://localhost:5173
+# Zero-spend image infrastructure (Drive-ready; no paid generation).
+BLOG_IMAGE_PROVIDER=disabled
+BLOG_IMAGE_GENERATION_ENABLED=false
+BLOG_IMAGE_MONTHLY_BUDGET_INR=0
+BLOG_R2_UPLOADS_ENABLED=false
+BLOG_SCHEDULED_PUBLISH_ENABLED=false
+
+# Google Drive blog images — personal Gmail (3rdaxismail@gmail.com) via OAuth.
+# Keep BLOG_GOOGLE_DRIVE_ENABLED=false until local smoke passes.
+# Setup: enable Drive API + Desktop OAuth client, then:
+#   node scripts/google-drive-oauth-consent.mjs
+#   node scripts/google-drive-smoke-upload.mjs
+BLOG_GOOGLE_DRIVE_ENABLED=false
+# BLOG_GOOGLE_DRIVE_FOLDER_ID=
+# GOOGLE_DRIVE_CLIENT_ID=
+# GOOGLE_DRIVE_CLIENT_SECRET=
+# GOOGLE_DRIVE_REFRESH_TOKEN=
+# Fallback only (shared folder + SA) — prefer OAuth for personal Drive:
+# GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON=
