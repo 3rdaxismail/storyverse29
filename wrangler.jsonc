@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "storyverse-ai-worker",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-26",
+  "workers_dev": true,
+  "preview_urls": true,
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.5-flash",
+    "AI_PROVIDER_TIMEOUT_MS": "30000",
+    "GEMINI_TEMPERATURE": "0.7",
+    "GEMINI_TOP_P": "0.95",
+    "GEMINI_TOP_K": "40",
+    "GEMINI_CANDIDATE_COUNT": "1",
+    "ALLOWED_ORIGINS": "http://localhost:5173,https://storyverse.co.in,https://www.storyverse.co.in",
+    "ENVIRONMENT": "production",
+    "WORKER_VERSION": "2026.11.29-google-drive-images",
+    "FIREBASE_PROJECT_ID": "storyverse-830fc",
+    "FIREBASE_API_KEY": "AIzaSyBhVllTeHyAJoUTmQjFQyG8DMFW-csGqsA",
+    "BLOG_IMAGE_PROVIDER": "disabled",
+    "BLOG_IMAGE_GENERATION_ENABLED": "false",
+    "BLOG_IMAGE_MONTHLY_BUDGET_INR": "100",
+    "BLOG_GOOGLE_DRIVE_ENABLED": "false",
+    // Prefer OAuth secrets in worker/.dev.vars (local) / wrangler secret (prod):
+    // GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN
+    // Then set folder id (from Drive URL). SA JSON remains a fallback.
+    // "BLOG_GOOGLE_DRIVE_FOLDER_ID": "<folder-id>",
+    // Optional absolute public delivery base (defaults to /api/blog/images/:id):
+    // "BLOG_IMAGE_PUBLIC_BASE_URL": "https://storyverse-ai-worker.storyverseai.workers.dev/api/blog/images",
+    "BLOG_IMAGE_MAX_PER_ARTICLE": "8",
+    "BLOG_IMAGE_COOLDOWN_MS": "20000",
+    "BLOG_IMAGE_MAX_RETRIES": "0",
+    "BLOG_GEMINI_IMAGE_MODEL": "gemini-2.5-flash-image",
+    "BLOG_SCHEDULED_PUBLISH_ENABLED": "false"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "AI_USAGE", "class_name": "AiUsageObject" }]
+  },
+  "migrations": [{ "tag": "v1-ai-usage", "new_sqlite_classes": ["AiUsageObject"] }],
+  "routes": [
+    { "pattern": "www.storyverse.co.in/sitemap.xml*", "zone_name": "storyverse.co.in" },
+    { "pattern": "storyverse.co.in/sitemap.xml*", "zone_name": "storyverse.co.in" },
+    { "pattern": "www.storyverse.co.in/blog/rss.xml*", "zone_name": "storyverse.co.in" },
+    { "pattern": "storyverse.co.in/blog/rss.xml*", "zone_name": "storyverse.co.in" }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
+}
